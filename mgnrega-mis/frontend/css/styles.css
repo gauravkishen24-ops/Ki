@@ -1,0 +1,259 @@
+/* ============================================================
+   MGNREGA Grievance MIS - Global Styles
+   Ministry of Rural Development, Government of India
+   ============================================================ */
+
+:root {
+    --gov-green: #1a472a;
+    --gov-green-light: #2d6a4f;
+    --gov-saffron: #FF9933;
+    --gov-blue: #138808;
+    --danger: #dc3545;
+    --warning: #fd7e14;
+    --success: #198754;
+}
+
+/* ---- Base ---- */
+body {
+    font-family: 'Segoe UI', 'Noto Sans', Arial, sans-serif;
+    font-size: 14px;
+    color: #212529;
+}
+
+/* ---- Navigation ---- */
+.active-nav {
+    background: rgba(255,255,255,0.15) !important;
+    border-radius: 8px;
+    font-weight: 600 !important;
+}
+
+.sidebar .nav-link {
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+}
+
+.sidebar .nav-link:hover {
+    background: rgba(255,255,255,0.1) !important;
+    color: #fff !important;
+}
+
+/* ---- KPI Cards ---- */
+.kpi-card {
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12) !important;
+}
+
+.kpi-value {
+    font-size: 1.8rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-icon {
+    flex-shrink: 0;
+}
+
+/* ---- Cards ---- */
+.card {
+    border-radius: 12px;
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    padding: 0.85rem 1rem;
+}
+
+/* ---- Live Pulse Badge ---- */
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(25, 135, 84, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0); }
+}
+
+.pulse-badge {
+    animation: pulse 2s infinite;
+}
+
+/* ---- Status Badge Colors ---- */
+.badge-submitted   { background: #6c757d; }
+.badge-acknowledged { background: #0dcaf0; color: #000; }
+.badge-investigating { background: #0d6efd; }
+.badge-pending     { background: #fd7e14; }
+.badge-resolved    { background: #198754; }
+.badge-escalated   { background: #dc3545; }
+.badge-closed      { background: #343a40; }
+.badge-rejected    { background: #dc3545; }
+
+/* ---- Status Pipeline ---- */
+.pipeline-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.pipeline-label {
+    width: 140px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #495057;
+    flex-shrink: 0;
+}
+
+.pipeline-bar-wrap {
+    flex-grow: 1;
+    background: #f0f0f0;
+    border-radius: 4px;
+    height: 22px;
+    overflow: hidden;
+    position: relative;
+}
+
+.pipeline-bar {
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: white;
+    transition: width 0.6s ease;
+    min-width: 24px;
+}
+
+.pipeline-count {
+    width: 40px;
+    text-align: right;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #212529;
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+/* ---- Live Feed ---- */
+.feed-item {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background 0.2s;
+    animation: slideIn 0.3s ease;
+}
+
+.feed-item:last-child {
+    border-bottom: none;
+}
+
+.feed-item:hover {
+    background: #f8f9fa;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+.feed-new {
+    background: #f0fff4;
+    border-left: 3px solid #198754;
+}
+
+/* ---- Toast ---- */
+.toast {
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+/* ---- Section Headers in Forms ---- */
+.section-header {
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 8px;
+    margin-top: 1rem;
+}
+
+/* ---- Tables ---- */
+.table th {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* ---- Scrollbars ---- */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #888;
+}
+
+/* ---- Responsive adjustments ---- */
+@media (max-width: 768px) {
+    .kpi-value {
+        font-size: 1.4rem;
+    }
+    .pipeline-label {
+        width: 100px;
+        font-size: 0.65rem;
+    }
+}
+
+/* ---- Print styles ---- */
+@media print {
+    .navbar, .sidebar, .btn, .toast-container {
+        display: none !important;
+    }
+    .card {
+        break-inside: avoid;
+    }
+}
+
+/* ---- Govt color accents ---- */
+.gov-header-strip {
+    height: 5px;
+    background: linear-gradient(to right, #FF9933 33%, #fff 33%, #fff 66%, #138808 66%);
+}
+
+/* ---- Animations ---- */
+@keyframes countUp {
+    from { opacity: 0; transform: scale(0.8); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+.kpi-animate {
+    animation: countUp 0.4s ease;
+}
+
+/* ---- Alert feed in sidebar ---- */
+#sidebar-alerts .alert-item {
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.7rem;
+    color: #adb5bd;
+}
+
+#sidebar-alerts .alert-item:last-child {
+    border-bottom: none;
+}

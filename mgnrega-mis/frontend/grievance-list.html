@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGNREGA MIS | All Grievances</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark py-2" style="background: linear-gradient(135deg, #1a472a, #2d6a4f);">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="dashboard.html">
+            <i class="bi bi-shield-check me-2"></i>MGNREGA Grievance MIS
+        </a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="dashboard.html" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+            </a>
+            <a href="grievance-submit.html" class="btn btn-warning btn-sm text-dark fw-bold">
+                <i class="bi bi-plus-circle me-1"></i>New Grievance
+            </a>
+            <span class="text-white-50 small" id="nav-user"></span>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid py-4 px-4">
+    <!-- Filter Row -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <div class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <span class="fw-bold text-dark"><i class="bi bi-funnel me-1 text-success"></i>Filters:</span>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select form-select-sm" id="filterStatus">
+                        <option value="">All Status</option>
+                        <option>SUBMITTED</option>
+                        <option>ACKNOWLEDGED</option>
+                        <option>UNDER_INVESTIGATION</option>
+                        <option>PENDING_ACTION</option>
+                        <option>RESOLVED</option>
+                        <option>ESCALATED</option>
+                        <option>CLOSED</option>
+                        <option>REJECTED</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select form-select-sm" id="filterType">
+                        <option value="">All Types</option>
+                        <option value="SCHEME_RELATED">Scheme Related</option>
+                        <option value="WORK_RELATED">Work Related</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select form-select-sm" id="filterPriority">
+                        <option value="">All Priority</option>
+                        <option>CRITICAL</option>
+                        <option>HIGH</option>
+                        <option>MEDIUM</option>
+                        <option>LOW</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="form-control form-select-sm" id="filterDistrict" placeholder="Filter District...">
+                </div>
+                <div class="col-auto ms-auto">
+                    <button class="btn btn-sm btn-success" onclick="applyFilters()">
+                        <i class="bi bi-funnel-fill me-1"></i>Apply
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary ms-1" onclick="clearFilters()">
+                        <i class="bi bi-x-circle me-1"></i>Clear
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary ms-1" onclick="exportCSV()">
+                        <i class="bi bi-download me-1"></i>Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold text-dark">
+                <i class="bi bi-list-ul text-success me-2"></i>
+                All Grievances
+                <span class="badge bg-success ms-2" id="total-count">0</span>
+            </h6>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="badge bg-danger pulse-badge small d-none" id="sla-warning">
+                    <i class="bi bi-exclamation-triangle me-1"></i><span id="sla-count">0</span> SLA Breached
+                </span>
+                <button class="btn btn-sm btn-outline-success" onclick="loadGrievances()">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0" id="grievance-table">
+                    <thead class="table-light" style="font-size:0.75rem;">
+                        <tr>
+                            <th>GRV NUMBER</th>
+                            <th>COMPLAINANT</th>
+                            <th>DISTRICT / STATE</th>
+                            <th>TYPE</th>
+                            <th>CATEGORY</th>
+                            <th>PRIORITY</th>
+                            <th>STATUS</th>
+                            <th>DAYS OPEN</th>
+                            <th>SLA</th>
+                            <th>SUBMITTED ON</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="grievance-tbody">
+                        <tr><td colspan="11" class="text-center py-4 text-muted">
+                            <div class="spinner-border spinner-border-sm me-2"></div>Loading grievances...
+                        </td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update Modal -->
+<div class="modal fade" id="updateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #1a472a, #2d6a4f);">
+                <h5 class="modal-title text-white fw-bold">
+                    <i class="bi bi-pencil-square me-2"></i>Update Grievance
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="alert alert-light border-0 bg-light">
+                            <strong id="modal-grv-num"></strong> &bull; <span id="modal-complainant"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Update Status</label>
+                        <select class="form-select" id="update-status">
+                            <option value="">-- No Change --</option>
+                            <option value="ACKNOWLEDGED">Acknowledge</option>
+                            <option value="UNDER_INVESTIGATION">Under Investigation</option>
+                            <option value="PENDING_ACTION">Pending Action</option>
+                            <option value="RESOLVED">Mark Resolved</option>
+                            <option value="CLOSED">Close</option>
+                            <option value="REJECTED">Reject</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Priority</label>
+                        <select class="form-select" id="update-priority">
+                            <option value="">-- No Change --</option>
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="HIGH">High</option>
+                            <option value="CRITICAL">Critical</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Assign To (Username)</label>
+                        <input type="text" class="form-control" id="update-assigned" placeholder="Officer username">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Officer Name</label>
+                        <input type="text" class="form-control" id="update-officer" placeholder="Full name">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Remarks</label>
+                        <textarea class="form-control" id="update-remarks" rows="2" placeholder="Add remarks..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Resolution Details</label>
+                        <textarea class="form-control" id="update-resolution" rows="2" placeholder="Resolution details (for resolved status)..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input border-danger" type="checkbox" id="update-escalate">
+                            <label class="form-check-label text-danger fw-bold" for="update-escalate">
+                                <i class="bi bi-arrow-up-circle me-1"></i>Escalate to Higher Authority
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success fw-bold" onclick="submitUpdate()" id="update-btn">
+                    <i class="bi bi-check2-circle me-2"></i>Save Update
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script src="js/auth.js"></script>
+<script>
+    const API_BASE = 'http://localhost:8080';
+    let allGrievances = [];
+    let currentId = null;
+
+    const statusColors = {
+        'SUBMITTED': 'secondary', 'ACKNOWLEDGED': 'info', 'UNDER_INVESTIGATION': 'primary',
+        'PENDING_ACTION': 'warning', 'ESCALATED': 'danger', 'RESOLVED': 'success',
+        'CLOSED': 'dark', 'REJECTED': 'danger'
+    };
+    const priorityColors = {
+        'LOW': 'success', 'MEDIUM': 'primary', 'HIGH': 'warning', 'CRITICAL': 'danger'
+    };
+
+    async function loadGrievances() {
+        const token = sessionStorage.getItem('token');
+        try {
+            const res = await fetch(`${API_BASE}/api/grievances`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            allGrievances = await res.json();
+            renderTable(allGrievances);
+        } catch (e) {
+            console.error('Error loading grievances', e);
+        }
+    }
+
+    function renderTable(data) {
+        document.getElementById('total-count').textContent = data.length;
+        const slaBreached = data.filter(g => g.slaBreached).length;
+        if (slaBreached > 0) {
+            document.getElementById('sla-count').textContent = slaBreached;
+            document.getElementById('sla-warning').classList.remove('d-none');
+        }
+
+        const tbody = document.getElementById('grievance-tbody');
+        if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-muted">No grievances found</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = data.map(g => `
+            <tr class="${g.slaBreached ? 'table-danger' : ''}" style="font-size:0.8rem;">
+                <td>
+                    <a href="grievance-track.html?num=${g.grievanceNumber}" class="fw-bold text-success text-decoration-none">
+                        ${g.grievanceNumber}
+                    </a>
+                    ${g.escalated ? '<span class="badge bg-danger ms-1" style="font-size:0.55rem;">ESCALATED</span>' : ''}
+                </td>
+                <td>${g.complainantName}</td>
+                <td>${g.district}<br><span class="text-muted" style="font-size:0.7rem;">${g.state}</span></td>
+                <td>
+                    <span class="badge ${g.grievanceType === 'SCHEME_RELATED' ? 'bg-success' : 'bg-warning text-dark'}" style="font-size:0.65rem;">
+                        ${g.grievanceType === 'SCHEME_RELATED' ? 'SCHEME' : 'WORK'}
+                    </span>
+                </td>
+                <td><span style="font-size:0.72rem;">${(g.category||'').replace(/_/g,' ')}</span></td>
+                <td><span class="badge bg-${priorityColors[g.priority]||'secondary'}" style="font-size:0.65rem;">${g.priority||'N/A'}</span></td>
+                <td><span class="badge bg-${statusColors[g.status]||'secondary'}" style="font-size:0.65rem;">${(g.status||'').replace(/_/g,' ')}</span></td>
+                <td class="${g.daysOpen > 25 ? 'text-danger fw-bold' : ''}">${g.daysOpen}d</td>
+                <td>${g.slaBreached ? '<span class="badge bg-danger" style="font-size:0.6rem;">BREACHED</span>' : '<span class="badge bg-success" style="font-size:0.6rem;">OK</span>'}</td>
+                <td>${new Date(g.submittedAt).toLocaleDateString('en-IN')}</td>
+                <td>
+                    <button class="btn btn-xs btn-outline-success py-0 px-2" onclick="openUpdate(${g.id}, '${g.grievanceNumber}', '${g.complainantName}')" style="font-size:0.7rem;">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function applyFilters() {
+        let filtered = [...allGrievances];
+        const status = document.getElementById('filterStatus').value;
+        const type = document.getElementById('filterType').value;
+        const priority = document.getElementById('filterPriority').value;
+        const district = document.getElementById('filterDistrict').value.toLowerCase();
+
+        if (status) filtered = filtered.filter(g => g.status === status);
+        if (type) filtered = filtered.filter(g => g.grievanceType === type);
+        if (priority) filtered = filtered.filter(g => g.priority === priority);
+        if (district) filtered = filtered.filter(g => g.district.toLowerCase().includes(district));
+
+        renderTable(filtered);
+    }
+
+    function clearFilters() {
+        document.getElementById('filterStatus').value = '';
+        document.getElementById('filterType').value = '';
+        document.getElementById('filterPriority').value = '';
+        document.getElementById('filterDistrict').value = '';
+        renderTable(allGrievances);
+    }
+
+    function openUpdate(id, num, name) {
+        currentId = id;
+        document.getElementById('modal-grv-num').textContent = num;
+        document.getElementById('modal-complainant').textContent = name;
+        document.getElementById('update-status').value = '';
+        document.getElementById('update-priority').value = '';
+        document.getElementById('update-assigned').value = '';
+        document.getElementById('update-officer').value = '';
+        document.getElementById('update-remarks').value = '';
+        document.getElementById('update-resolution').value = '';
+        document.getElementById('update-escalate').checked = false;
+        new bootstrap.Modal(document.getElementById('updateModal')).show();
+    }
+
+    async function submitUpdate() {
+        const token = sessionStorage.getItem('token');
+        const btn = document.getElementById('update-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+        const payload = {
+            status: document.getElementById('update-status').value || null,
+            priority: document.getElementById('update-priority').value || null,
+            assignedTo: document.getElementById('update-assigned').value || null,
+            assignedOfficerName: document.getElementById('update-officer').value || null,
+            remarks: document.getElementById('update-remarks').value || null,
+            resolutionDetails: document.getElementById('update-resolution').value || null,
+            escalate: document.getElementById('update-escalate').checked
+        };
+
+        try {
+            const res = await fetch(`${API_BASE}/api/grievances/${currentId}/update`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('updateModal')).hide();
+                loadGrievances();
+            } else {
+                alert('Update failed: ' + data.message);
+            }
+        } catch (e) {
+            alert('Error updating grievance');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check2-circle me-2"></i>Save Update';
+        }
+    }
+
+    function exportCSV() {
+        const headers = ['Grievance Number','Complainant','District','State','Type','Category','Priority','Status','Days Open','SLA Breached','Submitted At'];
+        const rows = allGrievances.map(g => [
+            g.grievanceNumber, g.complainantName, g.district, g.state,
+            g.grievanceType, g.category, g.priority, g.status, g.daysOpen,
+            g.slaBreached, new Date(g.submittedAt).toLocaleDateString()
+        ]);
+        const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = 'data:text/csv,' + encodeURIComponent(csv);
+        a.download = 'mgnrega_grievances_' + new Date().toISOString().slice(0,10) + '.csv';
+        a.click();
+    }
+
+    loadGrievances();
+</script>
+</body>
+</html>

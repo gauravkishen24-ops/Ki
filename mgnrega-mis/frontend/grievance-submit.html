@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGNREGA | Submit Grievance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark py-2" style="background: linear-gradient(135deg, #1a472a, #2d6a4f);">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">
+            <i class="bi bi-shield-check me-2"></i>MGNREGA Grievance Portal
+        </a>
+        <div class="d-flex gap-2">
+            <a href="grievance-track.html" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-search me-1"></i>Track
+            </a>
+            <a href="index.html" class="btn btn-warning btn-sm text-dark fw-bold">
+                <i class="bi bi-person-circle me-1"></i>Officer Login
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Breadcrumb / Info Banner -->
+<div style="background: #e8f5e9; border-bottom: 1px solid #c8e6c9;">
+    <div class="container py-2 d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="index.html" class="text-success">Home</a></li>
+                <li class="breadcrumb-item active">Submit Grievance</li>
+            </ol>
+        </nav>
+        <span class="badge bg-success"><i class="bi bi-shield-fill-check me-1"></i>Secure Portal</span>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- Info Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100" style="border-top: 3px solid #2d6a4f !important;">
+                <div class="card-body text-center p-3">
+                    <i class="bi bi-file-earmark-text fs-2 text-success mb-2"></i>
+                    <h6 class="fw-bold">Submit Grievance</h6>
+                    <p class="text-muted small mb-0">File your MGNREGA complaint online and get a unique grievance number</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100" style="border-top: 3px solid #0d6efd !important;">
+                <div class="card-body text-center p-3">
+                    <i class="bi bi-clock-history fs-2 text-primary mb-2"></i>
+                    <h6 class="fw-bold">30-Day SLA</h6>
+                    <p class="text-muted small mb-0">Your grievance will be resolved within 30 days as per MGNREGA guidelines</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100" style="border-top: 3px solid #dc3545 !important;">
+                <div class="card-body text-center p-3">
+                    <i class="bi bi-telephone-fill fs-2 text-danger mb-2"></i>
+                    <h6 class="fw-bold">Helpline: 1800-345-22-44</h6>
+                    <p class="text-muted small mb-0">Toll-free helpline available Mon-Sat, 9AM-6PM for assistance</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Alert -->
+    <div id="success-banner" class="alert alert-success d-none border-0 shadow-sm" role="alert">
+        <div class="d-flex align-items-start">
+            <i class="bi bi-check-circle-fill fs-4 me-3 mt-1"></i>
+            <div>
+                <strong class="fs-5">Grievance Submitted Successfully!</strong>
+                <div class="mt-1">Your Grievance Number: <strong class="fs-5 text-success" id="grievance-num-display"></strong></div>
+                <div class="text-muted small mt-1">Please save this number to track your grievance status.</div>
+                <div class="mt-2">
+                    <a href="grievance-track.html" class="btn btn-success btn-sm me-2">
+                        <i class="bi bi-search me-1"></i>Track Status
+                    </a>
+                    <button class="btn btn-outline-success btn-sm" onclick="resetForm()">Submit Another</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="card border-0 shadow-sm" id="grievance-form-card">
+        <div class="card-header bg-white border-bottom">
+            <h5 class="mb-0 fw-bold text-dark">
+                <i class="bi bi-file-earmark-plus text-success me-2"></i>
+                Grievance Submission Form
+            </h5>
+            <small class="text-muted">Fields marked with * are mandatory</small>
+        </div>
+        <div class="card-body p-4">
+            <form id="grievanceForm" novalidate>
+
+                <!-- Section 1: Personal Info -->
+                <div class="section-header mb-3 mt-1">
+                    <span class="badge bg-success me-2">1</span>
+                    <span class="fw-bold">Personal Information</span>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Full Name *</label>
+                        <input type="text" class="form-control" id="complainantName" placeholder="As on Job Card" required>
+                        <div class="invalid-feedback">Please enter your full name</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Mobile Number *</label>
+                        <input type="tel" class="form-control" id="complainantPhone" placeholder="10-digit mobile" pattern="[6-9]\d{9}" required>
+                        <div class="invalid-feedback">Enter valid 10-digit mobile number</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Email (Optional)</label>
+                        <input type="email" class="form-control" id="complainantEmail" placeholder="email@example.com">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Job Card Number *</label>
+                        <input type="text" class="form-control" id="jobCardNumber" placeholder="e.g. JC-RJ-12345678" required>
+                        <div class="invalid-feedback">Job card number is required</div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Location -->
+                <div class="section-header mb-3">
+                    <span class="badge bg-success me-2">2</span>
+                    <span class="fw-bold">Location Details</span>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">State *</label>
+                        <select class="form-select" id="state" required>
+                            <option value="">Select State</option>
+                            <option>Andhra Pradesh</option>
+                            <option>Assam</option>
+                            <option>Bihar</option>
+                            <option>Chhattisgarh</option>
+                            <option>Gujarat</option>
+                            <option>Haryana</option>
+                            <option>Himachal Pradesh</option>
+                            <option>Jharkhand</option>
+                            <option>Karnataka</option>
+                            <option>Kerala</option>
+                            <option>Madhya Pradesh</option>
+                            <option>Maharashtra</option>
+                            <option>Manipur</option>
+                            <option>Meghalaya</option>
+                            <option>Odisha</option>
+                            <option>Punjab</option>
+                            <option>Rajasthan</option>
+                            <option>Tamil Nadu</option>
+                            <option>Telangana</option>
+                            <option>Tripura</option>
+                            <option>Uttar Pradesh</option>
+                            <option>Uttarakhand</option>
+                            <option>West Bengal</option>
+                        </select>
+                        <div class="invalid-feedback">Please select state</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">District *</label>
+                        <input type="text" class="form-control" id="district" placeholder="e.g. Jaipur" required>
+                        <div class="invalid-feedback">District is required</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Block *</label>
+                        <input type="text" class="form-control" id="block" placeholder="Block/Mandal name" required>
+                        <div class="invalid-feedback">Block is required</div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Gram Panchayat</label>
+                        <input type="text" class="form-control" id="gramPanchayat" placeholder="GP name">
+                    </div>
+                </div>
+
+                <!-- Section 3: Grievance Details -->
+                <div class="section-header mb-3">
+                    <span class="badge bg-success me-2">3</span>
+                    <span class="fw-bold">Grievance Details</span>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Grievance Type *</label>
+                        <select class="form-select" id="grievanceType" onchange="updateCategories()" required>
+                            <option value="">Select Type</option>
+                            <option value="SCHEME_RELATED">Scheme Related</option>
+                            <option value="WORK_RELATED">Work Related</option>
+                        </select>
+                        <div class="invalid-feedback">Please select grievance type</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Category *</label>
+                        <select class="form-select" id="category" required>
+                            <option value="">Select Category</option>
+                        </select>
+                        <div class="invalid-feedback">Please select category</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Priority</label>
+                        <select class="form-select" id="priority">
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM" selected>Medium</option>
+                            <option value="HIGH">High</option>
+                            <option value="CRITICAL">Critical</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Description of Grievance *</label>
+                        <textarea class="form-control" id="description" rows="4"
+                                  placeholder="Describe your grievance in detail. Include dates, amounts, names of officials involved, etc."
+                                  required minlength="30"></textarea>
+                        <div class="form-text d-flex justify-content-between">
+                            <span>Minimum 30 characters required</span>
+                            <span id="desc-count">0 / 1000</span>
+                        </div>
+                        <div class="invalid-feedback">Please describe your grievance (minimum 30 characters)</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Expected Resolution</label>
+                        <textarea class="form-control" id="expectedResolution" rows="2"
+                                  placeholder="What action do you expect? e.g. Payment release, Job card issuance, etc."></textarea>
+                    </div>
+                </div>
+
+                <!-- Section 4: Work Details (conditional) -->
+                <div id="work-details-section" class="d-none">
+                    <div class="section-header mb-3">
+                        <span class="badge bg-warning text-dark me-2">4</span>
+                        <span class="fw-bold">Work Details (if applicable)</span>
+                    </div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Work ID / MR Number</label>
+                            <input type="text" class="form-control" id="workId" placeholder="e.g. WK-RJ-2025-001">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Financial Year</label>
+                            <select class="form-select" id="financialYear">
+                                <option value="2025-26" selected>2025-26</option>
+                                <option value="2024-25">2024-25</option>
+                                <option value="2023-24">2023-24</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Amount Involved (₹)</label>
+                            <input type="number" class="form-control" id="amountInvolved" placeholder="0.00" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Declaration -->
+                <div class="alert alert-light border mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="declaration" required>
+                        <label class="form-check-label small" for="declaration">
+                            I hereby declare that the information provided above is true and correct to the best of my knowledge.
+                            I understand that providing false information may lead to rejection of the grievance and legal action.
+                        </label>
+                        <div class="invalid-feedback">You must agree to the declaration</div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-success btn-lg px-5 fw-bold" id="submit-btn"
+                            style="background: linear-gradient(135deg, #1a472a, #2d6a4f);">
+                        <span id="submit-text"><i class="bi bi-send-fill me-2"></i>Submit Grievance</span>
+                        <span id="submit-spinner" class="d-none">
+                            <span class="spinner-border spinner-border-sm me-2"></span>Submitting...
+                        </span>
+                    </button>
+                    <button type="reset" class="btn btn-outline-secondary btn-lg" onclick="resetForm()">
+                        <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white-50 text-center py-3 mt-4 small">
+    © 2026 Ministry of Rural Development, Government of India | MGNREGA Grievance Portal
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API_BASE = 'http://localhost:8080';
+
+    const schemeCategories = [
+        ['JOB_CARD_ISSUE', 'Job Card Not Issued / Error'],
+        ['WAGE_PAYMENT_DELAY', 'Wage Payment Delay'],
+        ['UNEMPLOYMENT_ALLOWANCE', 'Unemployment Allowance Not Received'],
+        ['DISCRIMINATION', 'Caste / Gender Discrimination'],
+        ['BANK_ACCOUNT_ISSUE', 'Bank Account / AADHAAR Linking Issue'],
+        ['ENROLLMENT_ISSUE', 'Enrollment / Registration Problem'],
+        ['MATERNITY_BENEFIT', 'Maternity Benefit Not Received'],
+        ['SOCIAL_AUDIT_VIOLATION', 'Social Audit Violation'],
+        ['SCHEME_INFORMATION', 'Scheme Information / Awareness'],
+    ];
+
+    const workCategories = [
+        ['WORK_ALLOCATION', 'Work Not Allocated Despite Demand'],
+        ['WORK_SITE_CONDITIONS', 'Poor Work Site Conditions'],
+        ['MEASUREMENT_DISPUTE', 'Work Measurement Dispute'],
+        ['MUSTER_ROLL_DISCREPANCY', 'Muster Roll / Attendance Discrepancy'],
+        ['ATTENDANCE_MARKING', 'Attendance Not Marked'],
+        ['MATERIAL_PROCUREMENT', 'Substandard Material Procurement'],
+        ['WORK_QUALITY_ISSUE', 'Poor Work Quality'],
+        ['WORK_COMPLETION_DELAY', 'Work Completion Delay'],
+        ['SAFETY_VIOLATION', 'Safety Violation at Work Site'],
+        ['CONTRACTOR_MISCONDUCT', 'Contractor Misconduct'],
+    ];
+
+    function updateCategories() {
+        const type = document.getElementById('grievanceType').value;
+        const catSel = document.getElementById('category');
+        const workSection = document.getElementById('work-details-section');
+
+        catSel.innerHTML = '<option value="">Select Category</option>';
+        const cats = type === 'SCHEME_RELATED' ? schemeCategories : workCategories;
+        cats.forEach(([val, label]) => {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = label;
+            catSel.appendChild(opt);
+        });
+
+        workSection.classList.toggle('d-none', type !== 'WORK_RELATED');
+    }
+
+    document.getElementById('description').addEventListener('input', function() {
+        const count = this.value.length;
+        document.getElementById('desc-count').textContent = `${count} / 1000`;
+        if (count > 1000) this.value = this.value.substring(0, 1000);
+    });
+
+    document.getElementById('grievanceForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        if (!this.checkValidity()) {
+            this.classList.add('was-validated');
+            return;
+        }
+
+        const submitText = document.getElementById('submit-text');
+        const submitSpinner = document.getElementById('submit-spinner');
+        submitText.classList.add('d-none');
+        submitSpinner.classList.remove('d-none');
+        document.getElementById('submit-btn').disabled = true;
+
+        const payload = {
+            complainantName: document.getElementById('complainantName').value.trim(),
+            complainantPhone: document.getElementById('complainantPhone').value.trim(),
+            complainantEmail: document.getElementById('complainantEmail').value.trim() || null,
+            jobCardNumber: document.getElementById('jobCardNumber').value.trim(),
+            state: document.getElementById('state').value,
+            district: document.getElementById('district').value.trim(),
+            block: document.getElementById('block').value.trim(),
+            gramPanchayat: document.getElementById('gramPanchayat').value.trim() || null,
+            grievanceType: document.getElementById('grievanceType').value,
+            category: document.getElementById('category').value,
+            priority: document.getElementById('priority').value,
+            description: document.getElementById('description').value.trim(),
+            expectedResolution: document.getElementById('expectedResolution').value.trim() || null,
+            workId: document.getElementById('workId').value.trim() || null,
+            financialYear: document.getElementById('financialYear').value,
+            amountInvolved: parseFloat(document.getElementById('amountInvolved').value) || null,
+        };
+
+        try {
+            const res = await fetch(`${API_BASE}/api/grievances/submit`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('grievance-num-display').textContent = data.grievanceNumber;
+                document.getElementById('success-banner').classList.remove('d-none');
+                document.getElementById('grievance-form-card').classList.add('d-none');
+                window.scrollTo(0, 0);
+            } else {
+                alert('Error: ' + (data.message || 'Submission failed'));
+            }
+        } catch (err) {
+            alert('Cannot connect to server. Please ensure backend is running on port 8080.');
+        } finally {
+            submitText.classList.remove('d-none');
+            submitSpinner.classList.add('d-none');
+            document.getElementById('submit-btn').disabled = false;
+        }
+    });
+
+    function resetForm() {
+        document.getElementById('grievanceForm').reset();
+        document.getElementById('grievanceForm').classList.remove('was-validated');
+        document.getElementById('success-banner').classList.add('d-none');
+        document.getElementById('grievance-form-card').classList.remove('d-none');
+        document.getElementById('desc-count').textContent = '0 / 1000';
+        document.getElementById('category').innerHTML = '<option value="">Select Category</option>';
+    }
+</script>
+</body>
+</html>

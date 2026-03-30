@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGNREGA MIS | Admin Panel</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark py-2" style="background: linear-gradient(135deg, #1a472a, #2d6a4f);">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="dashboard.html">
+            <i class="bi bi-shield-check me-2"></i>MGNREGA MIS | Admin
+        </a>
+        <div class="d-flex gap-2">
+            <a href="dashboard.html" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i>Dashboard
+            </a>
+            <a href="index.html" class="btn btn-warning btn-sm text-dark">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid py-4 px-4">
+
+    <!-- Admin Tabs -->
+    <ul class="nav nav-tabs mb-4 border-bottom-0" id="adminTabs">
+        <li class="nav-item">
+            <a class="nav-link active fw-bold" data-bs-toggle="tab" href="#tab-overview">
+                <i class="bi bi-speedometer2 me-1"></i>Overview
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab-users">
+                <i class="bi bi-people me-1"></i>Users
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab-sla">
+                <i class="bi bi-clock-history me-1"></i>SLA Monitor
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold" data-bs-toggle="tab" href="#tab-reports">
+                <i class="bi bi-file-earmark-bar-graph me-1"></i>Reports
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Overview Tab -->
+        <div class="tab-pane fade show active" id="tab-overview">
+            <div class="row g-3 mb-4" id="admin-stats-row">
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border-0 shadow-sm text-center p-3">
+                        <i class="bi bi-collection fs-2 text-success mb-2"></i>
+                        <div class="fs-3 fw-bold" id="adm-total">--</div>
+                        <div class="text-muted small">Total Grievances</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border-0 shadow-sm text-center p-3">
+                        <i class="bi bi-hourglass-split fs-2 text-warning mb-2"></i>
+                        <div class="fs-3 fw-bold text-warning" id="adm-pending">--</div>
+                        <div class="text-muted small">Open / Pending</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border-0 shadow-sm text-center p-3">
+                        <i class="bi bi-check-circle fs-2 text-success mb-2"></i>
+                        <div class="fs-3 fw-bold text-success" id="adm-resolved">--</div>
+                        <div class="text-muted small">Resolved / Closed</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="card border-0 shadow-sm text-center p-3">
+                        <i class="bi bi-clock-history fs-2 text-danger mb-2"></i>
+                        <div class="fs-3 fw-bold text-danger" id="adm-sla">--</div>
+                        <div class="text-muted small">SLA Breached</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Info -->
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white fw-bold">
+                            <i class="bi bi-info-circle text-success me-2"></i>System Information
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm table-borderless">
+                                <tr><td class="text-muted small">System</td><td class="fw-bold">MGNREGA Grievance MIS v1.0</td></tr>
+                                <tr><td class="text-muted small">Backend</td><td class="fw-bold">Spring Boot 3.2 / Java 17</td></tr>
+                                <tr><td class="text-muted small">Database</td><td class="fw-bold">H2 In-Memory (Dev Mode)</td></tr>
+                                <tr><td class="text-muted small">API Port</td><td class="fw-bold">8080</td></tr>
+                                <tr><td class="text-muted small">Ministry</td><td class="fw-bold">Ministry of Rural Development, GoI</td></tr>
+                                <tr><td class="text-muted small">Financial Year</td><td class="fw-bold">2025-26</td></tr>
+                            </table>
+                            <div class="d-flex gap-2 mt-2">
+                                <a href="http://localhost:8080/h2-console" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-database me-1"></i>H2 Console
+                                </a>
+                                <a href="http://localhost:8080/actuator/health" target="_blank" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-heart-pulse me-1"></i>Health Check
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white fw-bold">
+                            <i class="bi bi-shield-lock text-success me-2"></i>Quick Actions
+                        </div>
+                        <div class="card-body d-grid gap-2">
+                            <a href="grievance-list.html" class="btn btn-outline-success text-start">
+                                <i class="bi bi-list-ul me-2"></i>Manage All Grievances
+                            </a>
+                            <button class="btn btn-outline-primary text-start" onclick="refreshStats()">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Refresh Dashboard Stats
+                            </button>
+                            <button class="btn btn-outline-warning text-start" onclick="exportReport()">
+                                <i class="bi bi-download me-2"></i>Export Full Report (CSV)
+                            </button>
+                            <a href="grievance-submit.html" class="btn btn-outline-dark text-start">
+                                <i class="bi bi-plus-circle me-2"></i>File New Grievance
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div class="tab-pane fade" id="tab-users">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-people text-success me-2"></i>System Users & Credentials
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Username</th>
+                                <th>Full Name</th>
+                                <th>Role</th>
+                                <th>State</th>
+                                <th>District</th>
+                                <th>Default Password</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>admin</code></td>
+                                <td>System Administrator</td>
+                                <td><span class="badge bg-dark">ADMIN</span></td>
+                                <td>Rajasthan</td>
+                                <td>Jaipur</td>
+                                <td><code>Admin@123</code></td>
+                                <td><span class="badge bg-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>state_raj</code></td>
+                                <td>State Officer Rajasthan</td>
+                                <td><span class="badge bg-primary">STATE_OFFICER</span></td>
+                                <td>Rajasthan</td>
+                                <td>Jaipur HQ</td>
+                                <td><code>State@123</code></td>
+                                <td><span class="badge bg-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>dist_jaipur</code></td>
+                                <td>District Officer Jaipur</td>
+                                <td><span class="badge bg-info text-dark">DISTRICT_OFFICER</span></td>
+                                <td>Rajasthan</td>
+                                <td>Jaipur</td>
+                                <td><code>Dist@123</code></td>
+                                <td><span class="badge bg-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>dist_jodhpur</code></td>
+                                <td>District Officer Jodhpur</td>
+                                <td><span class="badge bg-info text-dark">DISTRICT_OFFICER</span></td>
+                                <td>Rajasthan</td>
+                                <td>Jodhpur</td>
+                                <td><code>Dist@123</code></td>
+                                <td><span class="badge bg-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>field_jaipur</code></td>
+                                <td>Field Officer Jaipur</td>
+                                <td><span class="badge bg-success">FIELD_OFFICER</span></td>
+                                <td>Rajasthan</td>
+                                <td>Jaipur</td>
+                                <td><code>Field@123</code></td>
+                                <td><span class="badge bg-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>block_sanganer</code></td>
+                                <td>Block Officer Sanganer</td>
+                                <td><span class="badge bg-warning text-dark">BLOCK_OFFICER</span></td>
+                                <td>Rajasthan</td>
+                                <td>Jaipur</td>
+                                <td><code>Block@123</code></td>
+                                <td><span class="badge bg-success">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td><code>citizen1</code></td>
+                                <td>Ramesh Kumar</td>
+                                <td><span class="badge bg-secondary">CITIZEN</span></td>
+                                <td>Rajasthan</td>
+                                <td>Jaipur</td>
+                                <td><code>Citizen@123</code></td>
+                                <td><span class="badge bg-success">Active</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLA Monitor Tab -->
+        <div class="tab-pane fade" id="tab-sla">
+            <div class="alert alert-warning border-0 shadow-sm mb-4">
+                <i class="bi bi-clock-history me-2"></i>
+                <strong>SLA Policy:</strong> Normal grievances must be resolved within <strong>30 days</strong>.
+                Critical grievances within <strong>7 days</strong>. Escalated grievances are forwarded to the next level.
+            </div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>SLA Breached Grievances
+                </div>
+                <div class="card-body p-0">
+                    <div id="sla-table-container">
+                        <div class="text-center py-4 text-muted">
+                            <div class="spinner-border spinner-border-sm me-2"></div>Loading...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div class="tab-pane fade" id="tab-reports">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm text-center p-4">
+                        <i class="bi bi-file-earmark-spreadsheet fs-1 text-success mb-3"></i>
+                        <h6 class="fw-bold">Grievance Summary Report</h6>
+                        <p class="text-muted small">Complete list of all grievances with status</p>
+                        <button class="btn btn-success btn-sm" onclick="exportReport()">
+                            <i class="bi bi-download me-1"></i>Download CSV
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm text-center p-4">
+                        <i class="bi bi-bar-chart-line fs-1 text-primary mb-3"></i>
+                        <h6 class="fw-bold">District-wise Report</h6>
+                        <p class="text-muted small">Grievances grouped by district and status</p>
+                        <button class="btn btn-primary btn-sm" onclick="alert('Download feature requires backend integration')">
+                            <i class="bi bi-download me-1"></i>Download
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm text-center p-4">
+                        <i class="bi bi-clock-history fs-1 text-danger mb-3"></i>
+                        <h6 class="fw-bold">SLA Breach Report</h6>
+                        <p class="text-muted small">Grievances with SLA violations</p>
+                        <button class="btn btn-danger btn-sm" onclick="alert('Download feature requires backend integration')">
+                            <i class="bi bi-download me-1"></i>Download
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/auth.js"></script>
+<script>
+    const API_BASE = 'http://localhost:8080';
+
+    async function refreshStats() {
+        const token = sessionStorage.getItem('token');
+        try {
+            const res = await fetch(`${API_BASE}/api/dashboard/stats`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const d = await res.json();
+            document.getElementById('adm-total').textContent = d.totalGrievances;
+            document.getElementById('adm-pending').textContent = d.submitted + d.acknowledged + d.underInvestigation + d.pendingAction;
+            document.getElementById('adm-resolved').textContent = d.resolved + d.closed;
+            document.getElementById('adm-sla').textContent = d.slaBreached;
+
+            // Render SLA table
+            if (d.slaBreachedGrievances && d.slaBreachedGrievances.length > 0) {
+                const rows = d.slaBreachedGrievances.map(g => `
+                    <tr>
+                        <td class="fw-bold text-danger">${g.grievanceNumber}</td>
+                        <td>${g.complainantName || '-'}</td>
+                        <td>${g.district || '-'}</td>
+                        <td><span class="badge bg-${g.priority === 'CRITICAL' ? 'danger' : 'warning'} text-dark">${g.priority}</span></td>
+                        <td>${g.status}</td>
+                        <td class="fw-bold text-danger">${g.daysOpen} days</td>
+                        <td>${g.slaDeadline ? new Date(g.slaDeadline).toLocaleDateString('en-IN') : 'N/A'}</td>
+                    </tr>
+                `).join('');
+                document.getElementById('sla-table-container').innerHTML = `
+                    <table class="table table-hover table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Grievance #</th><th>Complainant</th><th>District</th>
+                                <th>Priority</th><th>Status</th><th>Days Open</th><th>SLA Deadline</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                    </table>`;
+            } else {
+                document.getElementById('sla-table-container').innerHTML =
+                    '<div class="text-center py-4 text-success"><i class="bi bi-check-circle-fill fs-2 mb-2 d-block"></i>No SLA breaches detected!</div>';
+            }
+        } catch (e) {
+            console.error('Error loading stats', e);
+        }
+    }
+
+    async function exportReport() {
+        const token = sessionStorage.getItem('token');
+        try {
+            const res = await fetch(`${API_BASE}/api/grievances`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            const headers = ['GRV#','Complainant','Phone','District','State','Type','Category','Priority','Status','Days Open','SLA','Submitted'];
+            const rows = data.map(g => [
+                g.grievanceNumber, g.complainantName, g.complainantPhone||'',
+                g.district, g.state, g.grievanceType, g.category, g.priority,
+                g.status, g.daysOpen, g.slaBreached ? 'BREACHED' : 'OK',
+                new Date(g.submittedAt).toLocaleDateString()
+            ]);
+            const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+            const a = document.createElement('a');
+            a.href = 'data:text/csv,' + encodeURIComponent(csv);
+            a.download = 'mgnrega_full_report_' + new Date().toISOString().slice(0,10) + '.csv';
+            a.click();
+        } catch (e) {
+            alert('Error downloading report');
+        }
+    }
+
+    refreshStats();
+</script>
+</body>
+</html>
