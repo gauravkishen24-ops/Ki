@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGNREGA MIS | Work Progress Tracking</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body { background: #f0f4f0; font-family: 'Segoe UI', sans-serif; }
+        .table th { font-size: 0.72rem; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+        .table td { font-size: 0.83rem; vertical-align: middle; }
+        .progress-sm { height: 6px; border-radius: 3px; }
+        .status-pill { font-size: 0.65rem; padding: 3px 8px; border-radius: 50px; font-weight: 600; display: inline-block; }
+        .filter-card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark py-2" style="background: linear-gradient(135deg, #1a472a 0%, #2d6a4f 100%);">
+    <div class="container-fluid px-3">
+        <span class="navbar-brand fw-bold fs-5 mb-0"><i class="bi bi-hammer me-2"></i>Work Progress Tracking</span>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <a href="state-dashboard.html" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+            <div class="dropdown">
+                <button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle me-1"></i><span id="nav-username">Officer</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="index.html"><i class="bi bi-box-arrow-left me-2"></i>Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid p-3 p-lg-4">
+
+    <!-- Summary KPI Strip -->
+    <div class="row g-3 mb-3" id="work-summary-kpis">
+        <div class="col-6 col-md-3 col-xl">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small">Total Works</div>
+                <div class="fs-4 fw-bold text-dark" id="s-total">--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small">In Progress</div>
+                <div class="fs-4 fw-bold text-primary" id="s-inprogress">--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small">Completed</div>
+                <div class="fs-4 fw-bold text-success" id="s-completed">--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small">Sanctioned</div>
+                <div class="fs-4 fw-bold text-secondary" id="s-sanctioned">--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small">Suspended</div>
+                <div class="fs-4 fw-bold text-warning" id="s-suspended">--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 col-xl">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small">Delayed Works</div>
+                <div class="fs-4 fw-bold text-danger" id="s-delayed">--</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-card d-flex flex-wrap gap-2 align-items-end">
+        <div>
+            <label class="form-label small text-muted mb-1">State</label>
+            <select class="form-select form-select-sm" id="f-state" style="width:150px;" onchange="applyFilters()">
+                <option value="">All States</option>
+                <option>Rajasthan</option>
+                <option>Uttar Pradesh</option>
+                <option>Madhya Pradesh</option>
+                <option>Bihar</option>
+                <option>Jharkhand</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label small text-muted mb-1">Status</label>
+            <select class="form-select form-select-sm" id="f-status" style="width:140px;" onchange="applyFilters()">
+                <option value="">All Statuses</option>
+                <option value="SANCTIONED">Sanctioned</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="SUSPENDED">Suspended</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label small text-muted mb-1">Category</label>
+            <select class="form-select form-select-sm" id="f-category" style="width:170px;" onchange="applyFilters()">
+                <option value="">All Categories</option>
+                <option>ROAD_CONSTRUCTION</option>
+                <option>POND_DEEPENING</option>
+                <option>WELL_CONSTRUCTION</option>
+                <option>DRAINAGE_CANAL</option>
+                <option>PLANTATION</option>
+                <option>WATER_CONSERVATION</option>
+                <option>BUILDING_CONSTRUCTION</option>
+                <option>LAND_DEVELOPMENT</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label small text-muted mb-1">Search</label>
+            <input type="text" class="form-control form-control-sm" id="f-search" placeholder="Work name / code..." style="width:200px;" oninput="applyFilters()">
+        </div>
+        <button class="btn btn-sm btn-outline-secondary" onclick="clearFilters()">
+            <i class="bi bi-x-circle me-1"></i>Clear
+        </button>
+        <button class="btn btn-sm btn-success ms-auto" onclick="loadWorks()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+    </div>
+
+    <!-- Works Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-table text-success me-2"></i>All Works <span class="badge bg-secondary ms-1 small" id="works-count">--</span></h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0" id="works-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Work Code</th>
+                            <th>Work Name</th>
+                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th class="text-center">Workers</th>
+                            <th>Physical Progress</th>
+                            <th>Financial Progress</th>
+                            <th>Expected End</th>
+                            <th>Officer</th>
+                        </tr>
+                    </thead>
+                    <tbody id="works-tbody">
+                        <tr><td colspan="10" class="text-center py-4 text-muted">
+                            <div class="spinner-border spinner-border-sm me-2"></div>Loading works...
+                        </td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/auth.js"></script>
+<script>
+const API_BASE = 'http://localhost:8080';
+const token = sessionStorage.getItem('token');
+const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+let allWorks = [];
+
+document.addEventListener('DOMContentLoaded', () => {
+    const nav = document.getElementById('nav-username');
+    if (nav) nav.textContent = user.fullName || user.username || 'Officer';
+    const stateF = document.getElementById('f-state');
+    if (user.state && stateF) {
+        for (const o of stateF.options) if (o.value === user.state) { o.selected = true; break; }
+    }
+    loadWorks();
+});
+
+async function loadWorks() {
+    const state = document.getElementById('f-state').value;
+    const params = state ? `?state=${encodeURIComponent(state)}` : '';
+    try {
+        const res = await fetch(`${API_BASE}/api/works${params}`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        if (!res.ok) throw new Error('API error');
+        allWorks = await res.json();
+        applyFilters();
+
+        // Load summary stats
+        const sRes = await fetch(`${API_BASE}/api/dashboard/work-stats${params}`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        if (sRes.ok) {
+            const stats = await sRes.json();
+            document.getElementById('s-total').textContent = stats.totalWorks || 0;
+            document.getElementById('s-inprogress').textContent = stats.inProgressWorks || 0;
+            document.getElementById('s-completed').textContent = stats.completedWorks || 0;
+            document.getElementById('s-sanctioned').textContent = stats.sanctionedWorks || 0;
+            document.getElementById('s-suspended').textContent = stats.suspendedWorks || 0;
+            document.getElementById('s-delayed').textContent = (stats.delayedWorks || []).length;
+        }
+    } catch(e) {
+        document.getElementById('works-tbody').innerHTML = '<tr><td colspan="10" class="text-center py-4 text-danger">Error loading data. Is the backend running?</td></tr>';
+    }
+}
+
+function applyFilters() {
+    const status = document.getElementById('f-status').value;
+    const category = document.getElementById('f-category').value;
+    const search = (document.getElementById('f-search').value || '').toLowerCase();
+
+    let filtered = allWorks.filter(w => {
+        if (status && w.status !== status) return false;
+        if (category && w.category !== category) return false;
+        if (search && !w.workName.toLowerCase().includes(search) && !w.workCode.toLowerCase().includes(search)) return false;
+        return true;
+    });
+
+    document.getElementById('works-count').textContent = filtered.length;
+    renderWorksTable(filtered);
+}
+
+function clearFilters() {
+    document.getElementById('f-status').value = '';
+    document.getElementById('f-category').value = '';
+    document.getElementById('f-search').value = '';
+    applyFilters();
+}
+
+function renderWorksTable(works) {
+    const tbody = document.getElementById('works-tbody');
+    if (!works.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">No works match the current filters</td></tr>';
+        return;
+    }
+    const statusColors = { IN_PROGRESS: '#0d6efd', COMPLETED: '#198754', SANCTIONED: '#6c757d', SUSPENDED: '#fd7e14', CANCELLED: '#dc3545' };
+    const today = new Date().toISOString().split('T')[0];
+
+    tbody.innerHTML = works.map(w => {
+        const sc = statusColors[w.status] || '#6c757d';
+        const pp = Math.min(100, w.physicalProgress || 0);
+        const fp = Math.min(100, w.financialProgress || 0);
+        const ppColor = pp >= 75 ? '#198754' : pp >= 40 ? '#fd7e14' : '#0d6efd';
+        const isDelayed = w.expectedCompletionDate && w.expectedCompletionDate < today && w.status !== 'COMPLETED' && w.status !== 'CANCELLED';
+        return `<tr class="${isDelayed ? 'table-warning' : ''}">
+            <td><code style="font-size:0.72rem;">${w.workCode}</code></td>
+            <td style="max-width:200px;">
+                <div class="text-truncate fw-medium" title="${w.workName}">${w.workName}</div>
+                <div class="text-muted" style="font-size:0.7rem;">${w.gramPanchayat || ''}</div>
+            </td>
+            <td><span class="badge bg-light text-dark border" style="font-size:0.68rem;">${formatLabel(w.category)}</span></td>
+            <td style="font-size:0.78rem;">${w.district || ''}<br><span class="text-muted">${w.block || ''}</span></td>
+            <td><span class="status-pill" style="background:${sc}20;color:${sc};">${w.status}</span></td>
+            <td class="text-center fw-medium">${(w.workersEngaged || 0).toLocaleString()}</td>
+            <td style="min-width:100px;">
+                <div class="d-flex align-items-center gap-1">
+                    <div class="progress flex-grow-1 progress-sm">
+                        <div class="progress-bar" style="width:${pp}%;background:${ppColor};"></div>
+                    </div>
+                    <span class="small text-muted">${pp.toFixed(0)}%</span>
+                </div>
+            </td>
+            <td style="min-width:100px;">
+                <div class="d-flex align-items-center gap-1">
+                    <div class="progress flex-grow-1 progress-sm">
+                        <div class="progress-bar bg-warning" style="width:${fp}%;"></div>
+                    </div>
+                    <span class="small text-muted">${fp.toFixed(0)}%</span>
+                </div>
+            </td>
+            <td class="${isDelayed ? 'text-danger fw-medium' : 'text-muted'}" style="font-size:0.78rem;">${w.expectedCompletionDate || '--'}</td>
+            <td class="text-muted" style="font-size:0.78rem;">${w.officerInCharge || '--'}</td>
+        </tr>`;
+    }).join('');
+}
+
+function formatLabel(str) {
+    if (!str) return '';
+    return str.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+}
+</script>
+</body>
+</html>

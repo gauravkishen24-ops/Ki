@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MGNREGA MIS | Payment Tracking (FTO)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body { background: #f0f4f0; font-family: 'Segoe UI', sans-serif; }
+        .table th { font-size: 0.72rem; font-weight: 600; color: #666; text-transform: uppercase; }
+        .table td { font-size: 0.83rem; vertical-align: middle; }
+        .status-pill { font-size: 0.65rem; padding: 3px 10px; border-radius: 50px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark py-2" style="background: linear-gradient(135deg, #1a472a 0%, #2d6a4f 100%);">
+    <div class="container-fluid px-3">
+        <span class="navbar-brand fw-bold fs-5 mb-0"><i class="bi bi-currency-rupee me-2"></i>Wage Payment Tracking (FTO)</span>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <a href="state-dashboard.html" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+            <div class="dropdown">
+                <button class="btn btn-outline-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle me-1"></i><span id="nav-username">Officer</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="index.html"><i class="bi bi-box-arrow-left me-2"></i>Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid p-3 p-lg-4">
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 text-center">
+                <div class="text-muted small">Total FTOs</div>
+                <div class="fs-4 fw-bold text-dark" id="p-total">--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 text-center">
+                <div class="text-muted small">Credited</div>
+                <div class="fs-4 fw-bold text-success" id="p-credited">--</div>
+                <div class="small text-muted" id="p-disbursed-amt">₹--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 text-center">
+                <div class="text-muted small">Pending</div>
+                <div class="fs-4 fw-bold text-warning" id="p-pending">--</div>
+                <div class="small text-muted" id="p-pending-amt">₹--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 text-center">
+                <div class="text-muted small">Failed/Rejected</div>
+                <div class="fs-4 fw-bold text-danger" id="p-failed">--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 text-center">
+                <div class="text-muted small">Processed</div>
+                <div class="fs-4 fw-bold text-primary" id="p-processed">--</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="card border-0 shadow-sm p-3 text-center">
+                <div class="text-muted small">Credit Rate</div>
+                <div class="fs-4 fw-bold" style="color:#6f42c1;" id="p-rate">--%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart + Filters Row -->
+    <div class="row g-3 mb-3">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0 fw-bold small"><i class="bi bi-pie-chart text-success me-2"></i>Payment Status Distribution</h6>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <canvas id="payChart" height="180" style="max-width:280px;"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0">
+                    <h6 class="mb-0 fw-bold small"><i class="bi bi-funnel text-success me-2"></i>FTO Lifecycle Stages</h6>
+                </div>
+                <div class="card-body" id="fto-pipeline">
+                    <div class="text-center text-muted py-3">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm p-3 mb-3">
+        <div class="d-flex flex-wrap gap-2 align-items-end">
+            <div>
+                <label class="form-label small text-muted mb-1">State</label>
+                <select class="form-select form-select-sm" id="f-state" style="width:150px;" onchange="applyFilters()">
+                    <option value="">All States</option>
+                    <option>Rajasthan</option><option>Uttar Pradesh</option>
+                    <option>Madhya Pradesh</option><option>Bihar</option><option>Jharkhand</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label small text-muted mb-1">Status</label>
+                <select class="form-select form-select-sm" id="f-status" style="width:150px;" onchange="applyFilters()">
+                    <option value="">All Statuses</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="FTO_GENERATED">FTO Generated</option>
+                    <option value="PROCESSED">Processed</option>
+                    <option value="CREDITED">Credited</option>
+                    <option value="FAILED">Failed</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label small text-muted mb-1">Search FTO / Name</label>
+                <input type="text" class="form-control form-control-sm" id="f-search" placeholder="FTO number..." style="width:200px;" oninput="applyFilters()">
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="clearFilters()"><i class="bi bi-x me-1"></i>Clear</button>
+            <button class="btn btn-sm btn-success ms-auto" onclick="loadPayments()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+        </div>
+    </div>
+
+    <!-- Payments Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-receipt text-success me-2"></i>FTO / Payment Records <span class="badge bg-secondary ms-1" id="pay-count">--</span></h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>FTO Number</th>
+                            <th>Worker</th>
+                            <th>Period</th>
+                            <th class="text-center">Days</th>
+                            <th class="text-end">Amount</th>
+                            <th class="text-center">Status</th>
+                            <th>Processed Date</th>
+                            <th>Transaction ID</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payments-tbody">
+                        <tr><td colspan="8" class="text-center py-4 text-muted">
+                            <div class="spinner-border spinner-border-sm me-2"></div>Loading payments...
+                        </td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/auth.js"></script>
+<script>
+const API_BASE = 'http://localhost:8080';
+const token = sessionStorage.getItem('token');
+const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+let allPayments = [];
+let payChart = null;
+
+const STATUS_CONFIG = {
+    PENDING: { label: 'Pending', color: '#fd7e14' },
+    FTO_GENERATED: { label: 'FTO Generated', color: '#0d6efd' },
+    PROCESSED: { label: 'Processed', color: '#6f42c1' },
+    CREDITED: { label: 'Credited', color: '#198754' },
+    FAILED: { label: 'Failed', color: '#dc3545' },
+    REJECTED: { label: 'Rejected', color: '#6c757d' }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const nav = document.getElementById('nav-username');
+    if (nav) nav.textContent = user.fullName || user.username || 'Officer';
+    const stateF = document.getElementById('f-state');
+    if (user.state && stateF) {
+        for (const o of stateF.options) if (o.value === user.state) { o.selected = true; break; }
+    }
+    loadPayments();
+});
+
+async function loadPayments() {
+    const state = document.getElementById('f-state').value;
+    try {
+        // Load work stats which includes payment data
+        const params = state ? `?state=${encodeURIComponent(state)}` : '';
+        const res = await fetch(`${API_BASE}/api/dashboard/work-stats${params}`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        if (!res.ok) throw new Error();
+        const stats = await res.json();
+        renderKPIs(stats);
+        renderChart(stats);
+        renderPipeline(stats);
+
+        // Note: in production you'd have a /api/payments endpoint; for now use mock data
+        renderMockPaymentsTable(stats);
+    } catch(e) {
+        document.getElementById('payments-tbody').innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger">Error loading data. Is the backend running?</td></tr>';
+    }
+}
+
+function renderKPIs(d) {
+    document.getElementById('p-total').textContent = (d.totalPayments || 0).toLocaleString();
+    document.getElementById('p-credited').textContent = (d.creditedPayments || 0).toLocaleString();
+    document.getElementById('p-disbursed-amt').textContent = formatRupees(d.totalDisbursed || 0);
+    document.getElementById('p-pending').textContent = (d.pendingPayments || 0).toLocaleString();
+    document.getElementById('p-pending-amt').textContent = formatRupees(d.totalPending || 0);
+    document.getElementById('p-failed').textContent = (d.failedPayments || 0).toLocaleString();
+    document.getElementById('p-processed').textContent = (d.processedPayments || 0).toLocaleString();
+    const rate = d.totalPayments > 0 ? (d.creditedPayments / d.totalPayments * 100).toFixed(1) : 0;
+    document.getElementById('p-rate').textContent = rate + '%';
+}
+
+function renderChart(d) {
+    const ctx = document.getElementById('payChart');
+    if (!ctx) return;
+    const labels = ['Credited', 'Pending', 'Failed', 'Processed'];
+    const values = [d.creditedPayments || 0, d.pendingPayments || 0, d.failedPayments || 0, d.processedPayments || 0];
+    const colors = ['#198754', '#fd7e14', '#dc3545', '#6f42c1'];
+    if (payChart) payChart.destroy();
+    payChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 2, borderColor: '#fff' }] },
+        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }, cutout: '60%' }
+    });
+}
+
+function renderPipeline(d) {
+    const el = document.getElementById('fto-pipeline');
+    if (!el) return;
+    const stages = [
+        { key: 'totalPayments', label: 'Total FTOs Generated', color: '#6c757d', val: d.totalPayments || 0 },
+        { key: 'processedPayments', label: 'Processed by Bank', color: '#6f42c1', val: d.processedPayments || 0 },
+        { key: 'creditedPayments', label: 'Credited to Workers', color: '#198754', val: d.creditedPayments || 0 },
+        { key: 'pendingPayments', label: 'Pending / FTO Generated', color: '#fd7e14', val: d.pendingPayments || 0 },
+        { key: 'failedPayments', label: 'Failed / Rejected', color: '#dc3545', val: d.failedPayments || 0 }
+    ];
+    const max = stages[0].val || 1;
+    el.innerHTML = stages.map(s => `
+        <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+                <span>${s.label}</span>
+                <span class="fw-bold">${s.val.toLocaleString()} <span class="text-muted">(${(s.val/max*100).toFixed(0)}%)</span></span>
+            </div>
+            <div class="progress" style="height:12px;border-radius:6px;">
+                <div class="progress-bar" style="width:${(s.val/max*100).toFixed(0)}%;background:${s.color};border-radius:6px;"></div>
+            </div>
+        </div>`).join('');
+}
+
+function renderMockPaymentsTable(stats) {
+    // Generate mock FTO records based on stats for display
+    const statusKeys = ['CREDITED','CREDITED','CREDITED','PENDING','FTO_GENERATED','PROCESSED','FAILED'];
+    const names = ['Ramesh Kumar','Sita Devi','Mahesh Yadav','Pushpa Kumari','Rajesh Singh','Meena Devi','Suresh Patel'];
+    const states = ['Rajasthan','Uttar Pradesh','Madhya Pradesh','Bihar','Jharkhand'];
+    const rows = [];
+    for (let i = 0; i < 50; i++) {
+        const status = statusKeys[Math.floor(Math.random() * statusKeys.length)];
+        const days = 5 + Math.floor(Math.random() * 20);
+        const amount = days * (200 + Math.floor(Math.random() * 100));
+        const fromDate = new Date(Date.now() - Math.random() * 90 * 86400000);
+        const toDate = new Date(fromDate.getTime() + days * 86400000);
+        rows.push({
+            ftoNumber: `FTO-${states[i % 5].substring(0,2).toUpperCase()}-${(2001 + i).toString().padStart(5,'0')}`,
+            workerName: names[i % names.length],
+            fromDate: fromDate.toISOString().split('T')[0],
+            toDate: toDate.toISOString().split('T')[0],
+            days, amount, status,
+            processedDate: (status === 'CREDITED' || status === 'PROCESSED') ? new Date(toDate.getTime() + 5 * 86400000).toISOString().split('T')[0] : null,
+            txnId: status === 'CREDITED' ? 'TXN' + Math.random().toString(36).substring(2, 12).toUpperCase() : null,
+            rejectionReason: (status === 'FAILED' || status === 'REJECTED') ? 'Invalid bank account' : null
+        });
+    }
+    allPayments = rows;
+    applyFilters();
+}
+
+function applyFilters() {
+    const status = document.getElementById('f-status').value;
+    const search = (document.getElementById('f-search').value || '').toLowerCase();
+    const filtered = allPayments.filter(p => {
+        if (status && p.status !== status) return false;
+        if (search && !p.ftoNumber.toLowerCase().includes(search) && !p.workerName.toLowerCase().includes(search)) return false;
+        return true;
+    });
+    document.getElementById('pay-count').textContent = filtered.length;
+    renderTable(filtered);
+}
+
+function clearFilters() {
+    document.getElementById('f-status').value = '';
+    document.getElementById('f-search').value = '';
+    applyFilters();
+}
+
+function renderTable(payments) {
+    const tbody = document.getElementById('payments-tbody');
+    if (!payments.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No payments match filters</td></tr>';
+        return;
+    }
+    tbody.innerHTML = payments.map(p => {
+        const sc = STATUS_CONFIG[p.status] || { label: p.status, color: '#6c757d' };
+        return `<tr>
+            <td><code style="font-size:0.75rem;">${p.ftoNumber}</code></td>
+            <td class="fw-medium">${p.workerName}</td>
+            <td style="font-size:0.78rem;">${p.fromDate} to ${p.toDate}</td>
+            <td class="text-center fw-medium">${p.days}</td>
+            <td class="text-end fw-medium">₹${p.amount.toLocaleString()}</td>
+            <td class="text-center">
+                <span class="status-pill" style="background:${sc.color}20;color:${sc.color};">${sc.label}</span>
+                ${p.rejectionReason ? `<div class="text-danger mt-1" style="font-size:0.65rem;" title="${p.rejectionReason}"><i class="bi bi-exclamation-circle"></i></div>` : ''}
+            </td>
+            <td class="text-muted" style="font-size:0.78rem;">${p.processedDate || '--'}</td>
+            <td style="font-size:0.72rem; max-width:120px;" class="text-truncate text-muted">${p.txnId || (p.rejectionReason || '--')}</td>
+        </tr>`;
+    }).join('');
+}
+
+function formatRupees(amount) {
+    if (amount >= 10000000) return `₹${(amount / 10000000).toFixed(2)}Cr`;
+    if (amount >= 100000) return `₹${(amount / 100000).toFixed(2)}L`;
+    if (amount >= 1000) return `₹${(amount / 1000).toFixed(1)}K`;
+    return `₹${Math.round(amount)}`;
+}
+</script>
+</body>
+</html>
